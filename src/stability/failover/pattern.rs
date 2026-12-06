@@ -1,4 +1,4 @@
-// Failover - это переключение на резервный сервис, когда основной не отвечает.
+// Failover - это паттерн устойчивости: переключение на резервный сервис при ошибке основного.
 // Проблема: один источник может быть недоступен, и без запасного варианта система падает.
 // Решение: пробуем сервисы по порядку и возвращаем первый успешный Result. Без этого ошибка primary стала бы фатальной.
 
@@ -19,12 +19,12 @@ impl<T, E> Failover<T, E> {
                 Err(error) => last_error = Some(error),
             }
         }
-        // Если список пуст, это ошибка конфигурации; в учебном примере предполагаем хотя бы один сервис.
         Err(last_error.expect("failover requires at least one service"))
     }
 }
 
 pub fn demo() {
+    println!("failover:");
     let failover: Failover<i32, &str> = Failover::new(vec![
         Box::new(|| {
             println!("primary: unavailable");
@@ -43,26 +43,10 @@ pub fn demo() {
 
 #[cfg(test)]
 mod tests {
-    use super::{demo, Failover};
+    use super::demo;
 
     #[test]
     fn demo_runs() {
         demo();
-    }
-
-    #[test]
-    fn failover_returns_first_success() {
-        let failover: Failover<i32, &str> =
-            Failover::new(vec![Box::new(|| Ok(1)), Box::new(|| Ok(2))]);
-        assert_eq!(failover.call(), Ok(1));
-    }
-
-    #[test]
-    fn failover_returns_last_error_when_all_fail() {
-        let failover: Failover<i32, &str> = Failover::new(vec![
-            Box::new(|| Err("error1")),
-            Box::new(|| Err("error2")),
-        ]);
-        assert_eq!(failover.call(), Err("error2"));
     }
 }

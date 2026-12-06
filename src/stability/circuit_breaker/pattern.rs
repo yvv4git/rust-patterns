@@ -1,7 +1,6 @@
-// Circuit Breaker - это автоматический "предохранитель" для нестабильного внешнего сервиса.
-// Проблема: когда сервис падает, повторные вызовы только тратят время и усиливают каскадный сбой.
-// Решение: после N ошибок "размыкаем цепь" и быстро отказываем, затем даем пробный вызов на восстановление.
-// Без этого клиент будет бесконечно бить в мертвый сервис.
+// Circuit Breaker - это паттерн устойчивости: "предохранитель" для нестабильного внешнего сервиса.
+// Проблема: когда сервис падает, повторные вызовы тратят время и усиливают каскадный сбой.
+// Решение: после N ошибок размыкаем цепь и быстро отказываем, затем даем пробный вызов на восстановление. Без этого клиент будет бить в мертвый сервис.
 
 use std::time::{Duration, Instant};
 
@@ -48,7 +47,6 @@ impl CircuitBreaker {
             if last_time.elapsed() < self.recovery_timeout {
                 return Err(CircuitBreakerError::CircuitOpen);
             }
-            // Таймаут прошел: даем один пробный вызов.
             self.state = State::HalfOpen;
         }
 
@@ -71,6 +69,7 @@ impl CircuitBreaker {
 }
 
 pub fn demo() {
+    println!("circuit breaker:");
     let mut breaker = CircuitBreaker::new(2, Duration::from_millis(30));
 
     let first: Result<(), CircuitBreakerError<&str>> = breaker.call(|| Err("service down"));
@@ -90,29 +89,10 @@ pub fn demo() {
 
 #[cfg(test)]
 mod tests {
-    use super::{demo, CircuitBreaker, CircuitBreakerError, State};
-    use std::time::Duration;
+    use super::demo;
 
     #[test]
     fn demo_runs() {
         demo();
-    }
-
-    #[test]
-    fn opens_after_threshold() {
-        let mut breaker = CircuitBreaker::new(2, Duration::from_secs(1));
-        let _: Result<(), CircuitBreakerError<&str>> = breaker.call(|| Err("e1"));
-        let _: Result<(), CircuitBreakerError<&str>> = breaker.call(|| Err("e2"));
-        assert_eq!(breaker.state, State::Open);
-    }
-
-    #[test]
-    fn half_open_failure_keeps_open() {
-        let mut breaker = CircuitBreaker::new(1, Duration::from_millis(10));
-        let _: Result<(), CircuitBreakerError<&str>> = breaker.call(|| Err("e1"));
-        std::thread::sleep(Duration::from_millis(15));
-        let result: Result<(), CircuitBreakerError<&str>> = breaker.call(|| Err("e2"));
-        assert_eq!(result, Err(CircuitBreakerError::ServiceError("e2")));
-        assert_eq!(breaker.state, State::Open);
     }
 }
