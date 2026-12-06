@@ -48,6 +48,13 @@ fn main() {
     println!("=== Stability ===");
     stability::retry::demo();
     stability::failover::demo();
+    stability::fallback::demo();
     stability::circuit_breaker::demo();
     stability::rate_limit::demo();
+    stability::throttling::demo();
+    stability::backoff::demo();
+    stability::timeout::demo();
+    stability::debounce::demo();
+    stability::backpressure::demo();
+    stability::graceful_degradation::demo();
 }

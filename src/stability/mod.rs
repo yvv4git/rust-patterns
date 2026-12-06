@@ -1,4 +1,11 @@
+pub mod backoff;
+pub mod backpressure;
 pub mod circuit_breaker;
+pub mod debounce;
 pub mod failover;
+pub mod fallback;
+pub mod graceful_degradation;
 pub mod rate_limit;
 pub mod retry;
+pub mod throttling;
+pub mod timeout;
