@@ -1,5 +1,5 @@
-// Options (functional options) - это способ конфигурировать объект через набор функций-опций.
-// Проблема: конструктор с длинным списком параметров/флагов плохо читается, а "телескопические" конструкторы не масштабируются.
+// Functional options - это прием конфигурации объекта через набор функций-опций.
+// Проблема: конструктор с длинным списком параметров плохо читается и не масштабируется.
 // Решение: передаем список опций; каждая опция меняет поля структуры. Без этого пришлось бы плодить перегрузки или сложные конфиги.
 
 const DEFAULT_FLOORS: i32 = 2;
@@ -24,7 +24,7 @@ impl House {
         };
 
         for option in options {
-            // Опция берет &mut House (изменяемое заимствование): меняем объект на месте, без копирования.
+            // Опция берет &mut House: изменяем объект на месте, без копирования.
             option(&mut house);
         }
 
@@ -45,13 +45,14 @@ fn without_fireplace() -> HouseOption {
 }
 
 fn with_floors(floors: i32) -> HouseOption {
-    // move переносит floors в замыкание (ownership), чтобы оно могло жить дольше текущего стека.
+    // move переносит floors в замыкание, чтобы значение жило дольше текущего стека.
     Box::new(move |house: &mut House| {
         house.floors = floors;
     })
 }
 
 pub fn demo() {
+    println!("functional options:");
     let default_house = House::new(vec![]);
     println!("default: {:?}", default_house);
     assert_eq!(default_house.material, "wood");

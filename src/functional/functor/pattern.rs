@@ -1,6 +1,6 @@
-// Functor - это абстракция для применения обычной функции к значению внутри контекста (Option, Vec, свой тип).
-// Проблема: Проблема: для каждого контейнера пришлось бы писать свой код обхода и пересборки.
-// Решение: Решение: единый метод `map` описывает, как применить функцию к содержимому. Без этого логика "достать-преобразовать-положить" дублируется.
+// Functor - это функциональная абстракция применения функции к значению внутри контекста.
+// Проблема: для каждого контейнера пришлось бы писать свой код обхода и пересборки.
+// Решение: единый метод `map` описывает, как применить функцию к содержимому. Без этого логика "достать-преобразовать-положить" дублируется.
 
 pub trait Functor<T> {
     type Output<U>;
@@ -9,7 +9,6 @@ pub trait Functor<T> {
         F: Fn(T) -> U;
 }
 
-/// Реализация функтора для Option.
 impl<T> Functor<T> for Option<T> {
     type Output<U> = Option<U>;
 
@@ -24,7 +23,6 @@ impl<T> Functor<T> for Option<T> {
     }
 }
 
-/// Реализация функтора для Vec.
 impl<T> Functor<T> for Vec<T> {
     type Output<U> = Vec<U>;
 
@@ -36,7 +34,6 @@ impl<T> Functor<T> for Vec<T> {
     }
 }
 
-/// Пользовательский функтор - Maybe (простая обертка над Option).
 #[derive(Debug, PartialEq)]
 pub struct Maybe<T>(Option<T>);
 
@@ -65,8 +62,7 @@ impl<T> Functor<T> for Maybe<T> {
 }
 
 pub fn demo() {
-    println!("functor demo:");
-    // Functor для Option
+    println!("functor:");
     let some_val: Option<i32> = Some(5);
     let mapped_some = some_val.map(|x| x * 2);
     assert_eq!(mapped_some, Some(10));
@@ -75,12 +71,10 @@ pub fn demo() {
     let mapped_none = none_val.map(|x| x * 2);
     assert_eq!(mapped_none, None);
 
-    // Functor для Vec
     let vec_val = vec![1, 2, 3];
     let mapped_vec = vec_val.map(|x| x * 3);
     assert_eq!(mapped_vec, vec![3, 6, 9]);
 
-    // Functor для Maybe
     let maybe_some = Maybe::some(42);
     let mapped_maybe = maybe_some.map(|x| x + 8);
     assert_eq!(mapped_maybe, Maybe::some(50));
@@ -89,7 +83,6 @@ pub fn demo() {
     let mapped_maybe_none = maybe_none.map(|x| x + 8);
     assert_eq!(mapped_maybe_none, Maybe::none());
 }
-
 
 #[cfg(test)]
 mod tests {

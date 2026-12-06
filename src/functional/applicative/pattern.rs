@@ -1,6 +1,6 @@
-// Applicative - это функциональный прием: применить функцию, находящуюся в контексте, к значению в таком же контексте.
-// Проблема: Проблема: когда и функция, и значение обернуты (Option/Result/контейнер), обычный вызов не работает напрямую.
-// Решение: Решение: даем операцию `apply`/`ap`, которая распаковывает оба контекста по правилам типа. Без этого код расползается на вложенные `match`.
+// Applicative - это функциональный прием применения функции в контексте к значению в контексте.
+// Проблема: когда и функция, и значение обернуты (Option/Result/контейнер), обычный вызов не работает напрямую.
+// Решение: операция `apply` распаковывает оба контекста по правилам типа. Без этого код расползается на вложенные `match`.
 
 pub trait Applicative<T> {
     type Output<U>;
@@ -10,10 +10,8 @@ pub trait Applicative<T> {
         F: Fn(T) -> U;
 }
 
-// Импортируем Functor для использования в Applicative
-use super::functor::Functor;
+use crate::functional::functor::Functor;
 
-/// Реализация Applicative для Option.
 impl<T> Applicative<T> for Option<T> {
     type Output<U> = Option<U>;
 
@@ -32,7 +30,6 @@ impl<T> Applicative<T> for Option<T> {
     }
 }
 
-/// Пользовательский аппликативный функтор - Result с ошибкой.
 #[derive(Debug, PartialEq)]
 pub struct AppResult<T, E>(Result<T, E>);
 
@@ -80,8 +77,7 @@ impl<T, E> Applicative<T> for AppResult<T, E> {
 }
 
 pub fn demo() {
-    println!("applicative demo:");
-    // Applicative для Option
+    println!("applicative:");
     let value = Some(5);
     let func = Some(|x: i32| x * 2);
     let result = value.apply(func);
@@ -91,11 +87,9 @@ pub fn demo() {
     let result_none = none_value.apply(Some(|x: i32| x * 2));
     assert_eq!(result_none, None);
 
-    // Pure для Option
     let pure_val = Option::pure(42);
     assert_eq!(pure_val, Some(42));
 
-    // Applicative для AppResult
     let ok_value: AppResult<i32, &str> = AppResult::ok(10);
     let ok_func: AppResult<fn(i32) -> i32, &str> = AppResult::ok(|x: i32| x + 5);
     let app_result = ok_value.apply(ok_func);
@@ -105,7 +99,6 @@ pub fn demo() {
     let app_err = err_value.apply(AppResult::ok(|x: i32| x + 5));
     assert_eq!(app_err, AppResult::err("Error"));
 }
-
 
 #[cfg(test)]
 mod tests {
