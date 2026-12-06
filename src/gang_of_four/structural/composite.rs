@@ -1,8 +1,7 @@
-// Паттерн Composite: позволяет клиентам работать с отдельными объектами и их композициями единообразно.
-// Полезен для древовидных структур.
-// Пример: файловая система с файлами и папками.
+// Composite - это дерево объектов, где лист и контейнер обрабатываются единообразно.
+// Проблема: Проблема: клиенту неудобно отдельно обрабатывать одиночные объекты и группы.
+// Решение: Решение: общий трейт `Component` позволяет вызывать операцию рекурсивно. Без этого в клиенте появляются проверки "лист или контейнер".
 
-/// Трейт для компонента (файл или папка).
 pub trait Component {
     fn operation(&self);
 }
@@ -55,8 +54,8 @@ impl Component for Folder {
 }
 
 /// Тест для паттерна Composite.
-#[test]
-fn test_composite() {
+pub fn demo() {
+    println!("composite demo:");
     let mut root = Folder::new("Корневая папка");
     let file1 = Box::new(File::new("file1.txt"));
     let file2 = Box::new(File::new("file2.txt"));
@@ -70,4 +69,15 @@ fn test_composite() {
     root.add(Box::new(subfolder));
 
     root.operation();
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::demo;
+
+    #[test]
+    fn demo_runs() {
+        demo();
+    }
 }

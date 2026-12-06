@@ -1,9 +1,7 @@
-// Функциональный паттерн Applicative(Аппликативный функтор): расширение функтора для применения функций в контексте.
-// Аппликативный функтор позволяет применять функции, обернутые в контекст, к значениям в контексте.
-// Полезен для работы с несколькими контекстами одновременно.
-// Пример: применение функций к Option значениям.
+// Applicative - это функциональный прием: применить функцию, находящуюся в контексте, к значению в таком же контексте.
+// Проблема: Проблема: когда и функция, и значение обернуты (Option/Result/контейнер), обычный вызов не работает напрямую.
+// Решение: Решение: даем операцию `apply`/`ap`, которая распаковывает оба контекста по правилам типа. Без этого код расползается на вложенные `match`.
 
-/// Трейт для аппликативного функтора.
 pub trait Applicative<T> {
     type Output<U>;
     fn pure(value: T) -> Self::Output<T>;
@@ -81,8 +79,8 @@ impl<T, E> Applicative<T> for AppResult<T, E> {
     }
 }
 
-#[test]
-fn test_applicative() {
+pub fn demo() {
+    println!("applicative demo:");
     // Applicative для Option
     let value = Some(5);
     let func = Some(|x: i32| x * 2);
@@ -106,4 +104,15 @@ fn test_applicative() {
     let err_value: AppResult<i32, &str> = AppResult::err("Error");
     let app_err = err_value.apply(AppResult::ok(|x: i32| x + 5));
     assert_eq!(app_err, AppResult::err("Error"));
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::demo;
+
+    #[test]
+    fn demo_runs() {
+        demo();
+    }
 }

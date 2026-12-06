@@ -1,8 +1,7 @@
-// Паттерн Builder: позволяет создавать сложные объекты шаг за шагом.
-// Полезен для объектов с множеством параметров или сложной инициализацией.
-// Пример: сборка автомобиля.
+// Builder - это пошаговая сборка сложного объекта.
+// Проблема: Проблема: конструктор с множеством параметров трудно читать и легко перепутать аргументы.
+// Решение: Решение: строитель накапливает настройки отдельными шагами и выдает готовый объект. Без этого инициализация становится хрупкой.
 
-/// Структура автомобиля.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Car {
     pub seats: u32,
@@ -99,8 +98,8 @@ impl Director {
 }
 
 /// Тест для паттерна Builder.
-#[test]
-fn test_builder() {
+pub fn demo() {
+    println!("builder demo:");
     let builder = Box::new(ConcreteCarBuilder::new());
     let mut director = Director::new(builder);
 
@@ -115,4 +114,15 @@ fn test_builder() {
     assert_eq!(suv.engine, "SUVEngine");
     assert!(!suv.trip_computer);
     assert!(suv.gps);
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::demo;
+
+    #[test]
+    fn demo_runs() {
+        demo();
+    }
 }

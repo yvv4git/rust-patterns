@@ -1,8 +1,7 @@
-// Паттерн Factory Method: определяет интерфейс для создания объектов,
-// но позволяет подклассам решать, какой класс инстанцировать.
-// Полезен для создания семейств связанных объектов.
+// Factory Method - это паттерн, где базовый алгоритм делегирует создание продукта переопределяемому фабричному методу.
+// Проблема: Проблема: нужно менять тип создаваемого объекта, не переписывая использующую его логику.
+// Решение: Решение: подкласс/реализация определяет `factory_method()`. Без этого выбор типа "зашивается" в клиентский код.
 
-/// Трейт для продуктов, создаваемых фабрикой.
 pub trait Product {
     fn operation(&self) -> String;
 }
@@ -49,8 +48,8 @@ impl Creator for ConcreteCreatorB {
 }
 
 /// Тест для проверки паттерна Factory Method.
-#[test]
-fn test_factory_method() {
+pub fn demo() {
+    println!("factory method demo:");
     let creator_a = ConcreteCreatorA;
     let product_a = creator_a.factory_method();
     assert_eq!(product_a.operation(), "Результат продукта A");
@@ -58,4 +57,15 @@ fn test_factory_method() {
     let creator_b = ConcreteCreatorB;
     let product_b = creator_b.factory_method();
     assert_eq!(product_b.operation(), "Результат продукта B");
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::demo;
+
+    #[test]
+    fn demo_runs() {
+        demo();
+    }
 }

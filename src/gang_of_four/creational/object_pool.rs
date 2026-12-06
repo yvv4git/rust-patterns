@@ -1,6 +1,6 @@
-// Паттерн Object Pool: управляет пулом переиспользуемых объектов.
-// Полезен для дорогих в создании объектов, таких как соединения.
-// Пример: пул строковых объектов.
+// Object Pool - это пул переиспользуемых объектов вместо постоянного создания/удаления.
+// Проблема: Проблема: создание некоторых объектов дорого, а частые аллокации бьют по производительности.
+// Решение: Решение: берем объект из пула и возвращаем обратно после использования. Без этого будет лишняя нагрузка на память/ресурсы.
 
 use std::collections::VecDeque;
 
@@ -65,8 +65,8 @@ impl<T: PoolObject> ObjectPool<T> {
 }
 
 /// Тест для паттерна Object Pool.
-#[test]
-fn test_object_pool() {
+pub fn demo() {
+    println!("object pool demo:");
     let mut pool = ObjectPool::new();
 
     // Создать объект через фабрику
@@ -82,4 +82,15 @@ fn test_object_pool() {
     let obj2 = pool.acquire(|| PooledString { value: "unused".to_string() });
     assert_eq!(obj2.value, ""); // сброшен
     assert_eq!(pool.created_count(), 1); // не создали новый
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::demo;
+
+    #[test]
+    fn demo_runs() {
+        demo();
+    }
 }

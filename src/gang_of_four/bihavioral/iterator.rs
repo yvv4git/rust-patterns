@@ -1,8 +1,7 @@
-// Паттерн Iterator: предоставляет способ последовательного доступа к элементам коллекции
-// без раскрытия внутренней структуры. Полезен для унифицированного обхода коллекций.
-// Пример: итератор для списка имен.
+// Iterator - это паттерн последовательного обхода коллекции без раскрытия ее внутреннего устройства.
+// Проблема: Проблема: если клиент знает, как устроена коллекция внутри, код ломается при смене структуры.
+// Решение: Решение: выдаем единый интерфейс `next()`. Без этого обход пришлось бы переписывать в каждом месте использования.
 
-/// Трейт для итератора.
 pub trait Iterator<T> {
     fn has_next(&self) -> bool;
     fn next(&mut self) -> Option<T>;
@@ -51,8 +50,8 @@ impl<'a> Iterator<String> for NamesIterator<'a> {
 }
 
 /// Тест для паттерна Iterator.
-#[test]
-fn test_iterator() {
+pub fn demo() {
+    println!("iterator demo:");
     let names = Names::new(vec![
         "Алексей".to_string(),
         "Мария".to_string(),
@@ -63,5 +62,16 @@ fn test_iterator() {
 
     while iterator.has_next() {
         let _ = iterator.next();
+    }
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::demo;
+
+    #[test]
+    fn demo_runs() {
+        demo();
     }
 }

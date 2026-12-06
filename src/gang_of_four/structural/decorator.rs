@@ -1,8 +1,7 @@
-// Паттерн Decorator: динамически добавляет поведение объектам, оборачивая их.
-// Полезен для расширения функциональности без изменения кода.
-// Пример: напитки с добавками.
+// Decorator - это обертка, которая добавляет поведение объекту без изменения его типа.
+// Проблема: Проблема: расширять функциональность наследованием/копированием неудобно и ведет к комбинаторному взрыву классов.
+// Решение: Решение: декоратор реализует тот же трейт и делегирует внутрь, добавляя свою логику. Без этого для каждой комбинации нужен отдельный класс.
 
-/// Трейт для компонента (напитка).
 pub trait Beverage {
     fn cost(&self) -> f64;
     fn description(&self) -> String;
@@ -71,8 +70,8 @@ impl<T: Beverage> Beverage for Sugar<T> {
 }
 
 /// Тест для паттерна Decorator.
-#[test]
-fn test_decorator() {
+pub fn demo() {
+    println!("decorator demo:");
     let coffee = Coffee;
     assert_eq!(coffee.cost(), 5.0);
     assert_eq!(coffee.description(), "Кофе");
@@ -84,4 +83,15 @@ fn test_decorator() {
     let coffee_with_milk_and_sugar = Sugar::new(coffee_with_milk);
     assert_eq!(coffee_with_milk_and_sugar.cost(), 7.0);
     assert_eq!(coffee_with_milk_and_sugar.description(), "Кофе с молоком с сахаром");
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::demo;
+
+    #[test]
+    fn demo_runs() {
+        demo();
+    }
 }

@@ -1,9 +1,7 @@
-// Функциональный паттерн Functor: абстракция для применения функций к значениям в контексте.
-// Функтор позволяет "поднимать" функцию в контекст, применяя её к обернутым значениям.
-// Полезен для работы с контейнерами, опциями и другими контекстами.
-// Пример: применение функций к Option и Vec.
+// Functor - это абстракция для применения обычной функции к значению внутри контекста (Option, Vec, свой тип).
+// Проблема: Проблема: для каждого контейнера пришлось бы писать свой код обхода и пересборки.
+// Решение: Решение: единый метод `map` описывает, как применить функцию к содержимому. Без этого логика "достать-преобразовать-положить" дублируется.
 
-/// Трейт для функтора.
 pub trait Functor<T> {
     type Output<U>;
     fn map<U, F>(self, f: F) -> Self::Output<U>
@@ -66,8 +64,8 @@ impl<T> Functor<T> for Maybe<T> {
     }
 }
 
-#[test]
-fn test_functor() {
+pub fn demo() {
+    println!("functor demo:");
     // Functor для Option
     let some_val: Option<i32> = Some(5);
     let mapped_some = some_val.map(|x| x * 2);
@@ -90,4 +88,15 @@ fn test_functor() {
     let maybe_none = Maybe::<i32>::none();
     let mapped_maybe_none = maybe_none.map(|x| x + 8);
     assert_eq!(mapped_maybe_none, Maybe::none());
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::demo;
+
+    #[test]
+    fn demo_runs() {
+        demo();
+    }
 }

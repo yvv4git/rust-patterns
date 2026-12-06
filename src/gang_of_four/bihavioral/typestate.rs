@@ -1,3 +1,7 @@
+// Typestate - это прием кодировать допустимые состояния объекта в типах.
+// Проблема: Проблема: неверный порядок вызовов (например, отправить до подключения) можно поймать только в рантайме.
+// Решение: Решение: методы принимают/возвращают конкретные типы состояний, и компилятор запрещает неправильные переходы. Без этого ошибки порядка проявляются поздно.
+
 /*
 The Typestate Pattern in Rust
 
@@ -64,8 +68,8 @@ impl FileOpen {
     }
 }
 
-#[test]
-fn test_typestate_pattern() {
+pub fn demo() {
+    println!("typestate demo:");
     // Создаем закрытый файл
     let closed_file = FileClosed {
         path: "example.txt".to_string(),
@@ -90,4 +94,15 @@ fn test_typestate_pattern() {
     open_file2.write("New content");
     assert_eq!(open_file2.read(), "New content");
     open_file2.close();
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::demo;
+
+    #[test]
+    fn demo_runs() {
+        demo();
+    }
 }

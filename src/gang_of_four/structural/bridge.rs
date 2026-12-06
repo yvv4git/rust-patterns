@@ -1,8 +1,7 @@
-// Паттерн Bridge: отделяет абстракцию от реализации, позволяя изменять их независимо.
-// Полезен для избежания жесткой связи между классами.
-// Пример: рисование фигур с разными цветами.
+// Bridge - это разделение абстракции и реализации на две независимые иерархии.
+// Проблема: Проблема: когда вариантов абстракции и реализации много, наследование/комбинации разрастаются.
+// Решение: Решение: абстракция держит ссылку на реализацию и делегирует ей работу. Без этого число классов растет комбинаторно.
 
-/// Трейт для реализации (цвет).
 pub trait Color {
     fn apply_color(&self) -> String;
 }
@@ -65,8 +64,8 @@ impl Shape for Square {
 }
 
 /// Тест для паттерна Bridge.
-#[test]
-fn test_bridge() {
+pub fn demo() {
+    println!("bridge demo:");
     let red_circle = Circle::new(Box::new(RedColor));
     let blue_square = Square::new(Box::new(BlueColor));
     let blue_circle = Circle::new(Box::new(BlueColor));
@@ -74,4 +73,15 @@ fn test_bridge() {
     red_circle.draw();
     blue_square.draw();
     blue_circle.draw();
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::demo;
+
+    #[test]
+    fn demo_runs() {
+        demo();
+    }
 }

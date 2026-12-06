@@ -1,10 +1,9 @@
-// Паттерн Rate Limit: ограничивает количество запросов в единицу времени для предотвращения перегрузки.
-// Полезен для защиты сервисов от DDoS-атак или чрезмерного использования.
-// Пример: ограничение количества API-запросов в минуту.
+// Rate Limit - это ограничение числа операций за временное окно.
+// Проблема: слишком частые запросы перегружают сервис или дают несправедливое использование ресурса.
+// Решение: считаем запросы в окне времени и отклоняем лишние. Без этого один клиент может "забить" систему.
 
 use std::time::{Duration, Instant};
 
-/// Структура для ограничения скорости запросов.
 pub struct RateLimiter {
     max_requests: usize,
     window: Duration,
@@ -12,8 +11,7 @@ pub struct RateLimiter {
 }
 
 impl RateLimiter {
-    /// Создает новый RateLimiter с максимальным количеством запросов и окном времени.
-    pub fn new(max_requests: usize, window: Duration) -> Self {
+    fn new(max_requests: usize, window: Duration) -> Self {
         RateLimiter {
             max_requests,
             window,
@@ -21,11 +19,12 @@ impl RateLimiter {
         }
     }
 
-    /// Проверяет, разрешен ли запрос, и обновляет счетчик если да.
-    pub fn allow(&mut self) -> bool {
+    fn allow(&mut self) -> bool {
         let now = Instant::now();
-        // Удалить запросы старше окна
-        self.requests.retain(|&time| now.duration_since(time) <= self.window);
+        // Храним только метки внутри окна; старые больше не влияют на лимит.
+        self.requests
+            .retain(|&time| now.duration_since(time) <= self.window);
+
         if self.requests.len() < self.max_requests {
             self.requests.push(now);
             true
@@ -35,21 +34,30 @@ impl RateLimiter {
     }
 }
 
-#[test]
-fn rate_limit_test() {
-    let mut limiter = RateLimiter::new(3, Duration::from_secs(1));
+pub fn demo() {
+    let mut limiter = RateLimiter::new(3, Duration::from_millis(50));
 
-    // Должно разрешить первые 3 запроса
-    assert!(limiter.allow());
-    assert!(limiter.allow());
-    assert!(limiter.allow());
+    let first = limiter.allow();
+    let second = limiter.allow();
+    let third = limiter.allow();
+    let fourth = limiter.allow();
+    println!("first 3 accepted: {}, {}, {}", first, second, third);
+    println!("4th accepted: {}", fourth);
+    assert!(first && second && third);
+    assert!(!fourth);
 
-    // Четвертый должен быть отклонен
-    assert!(!limiter.allow());
+    std::thread::sleep(Duration::from_millis(60));
+    let after_window = limiter.allow();
+    println!("after window accepted: {}", after_window);
+    assert!(after_window);
+}
 
-    // Подождать больше секунды, чтобы окно обновилось
-    std::thread::sleep(Duration::from_secs(2));
+#[cfg(test)]
+mod tests {
+    use super::demo;
 
-    // Теперь снова разрешено
-    assert!(limiter.allow());
+    #[test]
+    fn demo_runs() {
+        demo();
+    }
 }

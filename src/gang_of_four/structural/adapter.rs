@@ -1,8 +1,7 @@
-// Паттерн Adapter: позволяет объектам с несовместимыми интерфейсами работать вместе.
-// Адаптер оборачивает объект, предоставляя интерфейс, ожидаемый клиентом.
-// Пример: адаптер для индюка, чтобы он вел себя как утка.
+// Adapter - это обертка, которая приводит один интерфейс к другому ожидаемому.
+// Проблема: Проблема: полезный объект уже есть, но его интерфейс не совпадает с тем, что ждет клиент.
+// Решение: Решение: адаптер реализует целевой трейт и внутри делегирует несовместимому объекту. Без этого пришлось бы переписывать клиент или сам объект.
 
-/// Трейт для утки.
 pub trait Duck {
     fn quack(&self);
     fn fly(&self);
@@ -64,8 +63,7 @@ impl Duck for TurkeyAdapter {
 }
 
 /// Тест для паттерна Adapter.
-#[test]
-fn test_adapter() {
+pub fn demo() {
     let duck = MallardDuck;
     let turkey = WildTurkey;
     let turkey_adapter = TurkeyAdapter::new(WildTurkey);
@@ -81,4 +79,15 @@ fn test_adapter() {
     println!("\nАдаптер индюка:");
     turkey_adapter.quack();
     turkey_adapter.fly();
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::demo;
+
+    #[test]
+    fn demo_runs() {
+        demo();
+    }
 }

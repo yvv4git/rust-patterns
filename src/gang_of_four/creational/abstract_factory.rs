@@ -1,8 +1,7 @@
-// Паттерн Abstract Factory: предоставляет интерфейс для создания
-// семейств связанных объектов без указания конкретных классов.
-// Пример: создание GUI элементов для разных операционных систем.
+// Abstract Factory - это паттерн создания семейства связанных объектов через общий интерфейс фабрики.
+// Проблема: Проблема: ручное создание совместимых объектов в клиенте легко приводит к смешиванию несовместимых вариантов.
+// Решение: Решение: фабрика создает согласованный набор продуктов. Без этого клиенту нужно знать конкретные классы и следить за совместимостью.
 
-/// Трейт для кнопки.
 pub trait Button {
     fn paint(&self) -> String;
 }
@@ -90,8 +89,8 @@ pub fn application(factory: &dyn GUIFactory) {
 }
 
 /// Тест для паттерна Abstract Factory.
-#[test]
-fn test_abstract_factory() {
+pub fn demo() {
+    println!("abstract factory demo:");
     let win_factory = WinFactory;
     let button = win_factory.create_button();
     let checkbox = win_factory.create_checkbox();
@@ -105,4 +104,15 @@ fn test_abstract_factory() {
 
     assert_eq!(button.paint(), "Отрисовка кнопки в стиле macOS");
     assert_eq!(checkbox.paint(), "Отрисовка чекбокса в стиле macOS");
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::demo;
+
+    #[test]
+    fn demo_runs() {
+        demo();
+    }
 }

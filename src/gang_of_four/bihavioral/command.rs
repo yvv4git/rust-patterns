@@ -1,9 +1,7 @@
-// Паттерн Command: инкапсулирует запрос как объект, позволяя параметризовать клиентов
-// с различными запросами, ставить запросы в очередь и логировать операции.
-// Полезен для реализации отмены операций, очередей команд.
-// Пример: пульт управления светом.
+// Command - это паттерн, который упаковывает действие в отдельный объект.
+// Проблема: Проблема: вызывающий код напрямую зависит от получателя и не может удобно хранить/подменять действия.
+// Решение: Решение: команда реализует общий трейт `execute()`, а вызывающий лишь запускает ее. Без этого сложно параметризовать кнопки/очереди операциями.
 
-/// Трейт для команды.
 pub trait Command {
     fn execute(&self);
 }
@@ -79,8 +77,8 @@ impl RemoteControl {
 }
 
 /// Тест для паттерна Command.
-#[test]
-fn test_command() {
+pub fn demo() {
+    println!("command demo:");
     let light = Light;
     let light_on = Box::new(LightOnCommand::new(light));
     let mut remote = RemoteControl::new();
@@ -92,4 +90,15 @@ fn test_command() {
     let light_off = Box::new(LightOffCommand::new(light2));
     remote.set_command(light_off);
     remote.press_button();
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::demo;
+
+    #[test]
+    fn demo_runs() {
+        demo();
+    }
 }

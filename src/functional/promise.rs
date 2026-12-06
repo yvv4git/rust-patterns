@@ -1,6 +1,6 @@
-// Функциональный паттерн Promise: представляет асинхронную операцию, которая может завершиться успехом или неудачей.
-// Полезен для обработки асинхронных вычислений в функциональном стиле.
-// Пример: цепочка операций с обработкой ошибок.
+// Promise (в этом примере) - это объект-результат асинхронной/отложенной операции с состояниями Pending/Fulfilled/Rejected.
+// Проблема: Проблема: нужно единообразно передавать успех/ошибку и строить цепочки обработки без ручных проверок на каждом шаге.
+// Решение: Решение: храним состояние в enum и даем `then`/`catch` для композиции шагов. Без этого обработка ошибок и состояний размазывается по коду.
 
 use std::fmt;
 
@@ -73,8 +73,7 @@ impl<T: fmt::Display, E: fmt::Display> fmt::Display for Promise<T, E> {
     }
 }
 
-#[test]
-fn test_promise() {
+pub fn demo() {
     // Создание и разрешение Promise
     let promise = Promise::<i32, &str>::new()
         .resolve(42)
@@ -103,5 +102,16 @@ fn test_promise() {
     match rejected {
         Promise::Fulfilled(value) => assert_eq!(value, 0),
         _ => panic!("Expected fulfilled after catch"),
+    }
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::demo;
+
+    #[test]
+    fn demo_runs() {
+        demo();
     }
 }

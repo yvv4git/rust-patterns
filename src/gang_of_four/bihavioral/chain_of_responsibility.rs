@@ -1,8 +1,6 @@
-// Паттерн Chain of Responsibility: позволяет передавать запросы последовательно
-// по цепочке обработчиков. Каждый обработчик решает, может ли он обработать запрос,
-// и если нет, передает дальше.
-// Полезен для систем с множеством обработчиков.
-// Пример: поддержка клиентов с разными уровнями сложности.
+// Chain of Responsibility - это цепочка обработчиков, где запрос передается дальше, пока кто-то не обработает его.
+// Проблема: Проблема: большой `if/else` с выбором обработчика жестко связывает отправителя и логику обработки.
+// Решение: Решение: каждый обработчик решает сам: обработать или делегировать следующему. Без этого добавление нового правила требует правки центрального условия.
 
 use std::rc::Rc;
 use std::cell::RefCell;
@@ -132,8 +130,8 @@ impl Handler for AdvancedSupport {
 }
 
 /// Тест для паттерна Chain of Responsibility.
-#[test]
-fn test_chain_of_responsibility() {
+pub fn demo() {
+    println!("chain of responsibility demo:");
     let basic = Rc::new(BasicSupport::new());
     let medium = Rc::new(MediumSupport::new());
     let advanced = Rc::new(AdvancedSupport::new());
@@ -147,4 +145,15 @@ fn test_chain_of_responsibility() {
     basic.handle("средний запрос");
     basic.handle("продвинутый запрос");
     basic.handle("неизвестный запрос");
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::demo;
+
+    #[test]
+    fn demo_runs() {
+        demo();
+    }
 }

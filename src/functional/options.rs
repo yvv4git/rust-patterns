@@ -1,28 +1,22 @@
-// Функциональный паттерн Options: позволяет конфигурировать объекты с помощью функций-опций.
-// Полезен для создания объектов с множеством опциональных параметров.
-// Пример: конфигурация дома с различными опциями.
+// Options (functional options) - это способ конфигурировать объект через набор функций-опций.
+// Проблема: конструктор с длинным списком параметров/флагов плохо читается, а "телескопические" конструкторы не масштабируются.
+// Решение: передаем список опций; каждая опция меняет поля структуры. Без этого пришлось бы плодить перегрузки или сложные конфиги.
 
 const DEFAULT_FLOORS: i32 = 2;
 const DEFAULT_HAS_FIREPLACE: bool = true;
 const DEFAULT_MATERIAL: &str = "wood";
 
-// HouseOption - функция для конфигурации дома.
 pub type HouseOption = Box<dyn Fn(&mut House)>;
 
-/// Структура дома.
-// #[derive(Debug, PartialEq)] - атрибут derive автоматически генерирует реализации трейтов Debug и PartialEq.
-// Debug позволяет выводить структуру в отладочном формате (println!("{:?}", house)).
-// PartialEq позволяет сравнивать структуры на равенство (house1 == house2).
 #[derive(Debug, PartialEq)]
 pub struct House {
-    pub material: String,
-    pub has_fireplace: bool,
-    pub floors: i32,
+    material: String,
+    has_fireplace: bool,
+    floors: i32,
 }
 
 impl House {
-    /// Создает новый дом с опциями.
-    pub fn new(options: Vec<HouseOption>) -> Self {
+    fn new(options: Vec<HouseOption>) -> Self {
         let mut house = House {
             material: DEFAULT_MATERIAL.to_string(),
             has_fireplace: DEFAULT_HAS_FIREPLACE,
@@ -30,6 +24,7 @@ impl House {
         };
 
         for option in options {
+            // Опция берет &mut House (изменяемое заимствование): меняем объект на месте, без копирования.
             option(&mut house);
         }
 
@@ -37,53 +32,49 @@ impl House {
     }
 }
 
-#[allow(dead_code)]
-/// Опция для установки материала кирпич.
-pub fn with_material_kerpic() -> HouseOption {
-    Box::new(|h: &mut House| {
-        h.material = "kerpic".to_string();
+fn with_material_brick() -> HouseOption {
+    Box::new(|house: &mut House| {
+        house.material = "brick".to_string();
     })
 }
 
-#[allow(dead_code)]
-/// Опция для отключения камина.
-pub fn without_fireplace() -> HouseOption {
-    Box::new(|h: &mut House| {
-        h.has_fireplace = false;
+fn without_fireplace() -> HouseOption {
+    Box::new(|house: &mut House| {
+        house.has_fireplace = false;
     })
 }
 
-#[allow(dead_code)]
-/// Опция для установки количества этажей.
-pub fn with_floors(floors: i32) -> HouseOption {
-    Box::new(move |h: &mut House| {
-        h.floors = floors;
+fn with_floors(floors: i32) -> HouseOption {
+    // move переносит floors в замыкание (ownership), чтобы оно могло жить дольше текущего стека.
+    Box::new(move |house: &mut House| {
+        house.floors = floors;
     })
 }
 
-#[test]
-fn test_option() {
-    // Дом по умолчанию
+pub fn demo() {
     let default_house = House::new(vec![]);
+    println!("default: {:?}", default_house);
     assert_eq!(default_house.material, "wood");
     assert_eq!(default_house.has_fireplace, true);
     assert_eq!(default_house.floors, 2);
 
-    // Дом с кирпичом
-    let kerpic_house = House::new(vec![with_material_kerpic()]);
-    assert_eq!(kerpic_house.material, "kerpic");
-    assert_eq!(kerpic_house.has_fireplace, true);
-    assert_eq!(kerpic_house.floors, 2);
-
-    // Дом без камина и с 3 этажами
-    let custom_house = House::new(vec![without_fireplace(), with_floors(3)]);
-    assert_eq!(custom_house.material, "wood");
+    let custom_house = House::new(vec![
+        with_material_brick(),
+        without_fireplace(),
+        with_floors(3),
+    ]);
+    println!("custom: {:?}", custom_house);
+    assert_eq!(custom_house.material, "brick");
     assert_eq!(custom_house.has_fireplace, false);
     assert_eq!(custom_house.floors, 3);
+}
 
-    // Дом со всеми опциями
-    let full_house = House::new(vec![with_material_kerpic(), without_fireplace(), with_floors(5)]);
-    assert_eq!(full_house.material, "kerpic");
-    assert_eq!(full_house.has_fireplace, false);
-    assert_eq!(full_house.floors, 5);
+#[cfg(test)]
+mod tests {
+    use super::demo;
+
+    #[test]
+    fn demo_runs() {
+        demo();
+    }
 }

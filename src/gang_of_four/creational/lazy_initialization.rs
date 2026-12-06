@@ -1,6 +1,6 @@
-// Паттерн Lazy Initialization: отложенная инициализация объектов до первого использования.
-// Полезен для дорогих операций или ресурсов.
-// В Rust реализуется через OnceLock для потокобезопасности.
+// Lazy Initialization - это создание дорогого значения только при первом обращении.
+// Проблема: Проблема: инициализация может быть тяжелой, а объект не всегда нужен.
+// Решение: Решение: используем `OnceLock`/кеш и вычисляем один раз. Без этого тратим ресурсы заранее или рискуем гонками при ручной ленивой инициализации.
 
 use std::sync::OnceLock;
 
@@ -37,8 +37,8 @@ pub fn get_global_data() -> &'static String {
 }
 
 /// Тест для паттерна Lazy Initialization.
-#[test]
-fn test_lazy_initialization() {
+pub fn demo() {
+    println!("lazy initialization demo:");
     let example = LazyExample::new();
 
     // Первый вызов инициализирует
@@ -55,4 +55,15 @@ fn test_lazy_initialization() {
 
     let global2 = get_global_data();
     assert_eq!(global2, "Глобальные данные");
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::demo;
+
+    #[test]
+    fn demo_runs() {
+        demo();
+    }
 }

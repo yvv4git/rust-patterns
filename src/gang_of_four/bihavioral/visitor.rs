@@ -1,9 +1,7 @@
-// Паттерн Visitor: позволяет добавить новые операции к объектам
-// без изменения их классов, определяя новую операцию в классе Visitor.
-// Полезен для добавления операций к иерархиям классов.
-// Пример: фигуры и операции над ними (рисование, расчет площади).
+// Visitor - это паттерн, который добавляет новую операцию к набору объектов без изменения их классов.
+// Проблема: Проблема: когда типов много, добавление новой операции приводит к правкам каждого типа.
+// Решение: Решение: операция выносится в Visitor с методами под каждый тип, а объекты принимают посетителя через `accept()`. Без этого логика размазывается по иерархии.
 
-/// Трейт для посетителя.
 pub trait Visitor {
     fn visit_circle(&self, circle: &Circle);
     fn visit_square(&self, square: &Square);
@@ -85,8 +83,8 @@ impl Visitor for AreaVisitor {
 }
 
 /// Тест для паттерна Visitor.
-#[test]
-fn test_visitor() {
+pub fn demo() {
+    println!("visitor demo:");
     let shapes: Vec<Box<dyn Shape>> = vec![
         Box::new(Circle::new(5.0)),
         Box::new(Square::new(4.0)),
@@ -98,5 +96,16 @@ fn test_visitor() {
     for shape in &shapes {
         shape.accept(&draw_visitor);
         shape.accept(&area_visitor);
+    }
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::demo;
+
+    #[test]
+    fn demo_runs() {
+        demo();
     }
 }

@@ -1,8 +1,7 @@
-// Паттерн Abstract Factory (Фабрика): предоставляет интерфейс для создания
-// семейств связанных или зависимых объектов без указания их конкретных классов.
-// Полезен для создания платформо-зависимых объектов.
+// Factory - это общее создание объекта через отдельную точку (фабрику) вместо прямого `new` в клиенте.
+// Проблема: Проблема: клиент, создающий объекты напрямую, жестко привязан к конкретным типам.
+// Решение: Решение: фабрика инкапсулирует выбор/создание продукта. Без этого смена реализации требует правок по всему коду.
 
-/// Трейт для абстрактного продукта A.
 pub trait AbstractProductA {
     fn operation_a(&self) -> String;
 }
@@ -100,8 +99,8 @@ fn client_code(factory: &dyn AbstractFactory) {
 }
 
 /// Тест для проверки паттерна Abstract Factory.
-#[test]
-fn test_abstract_factory() {
+pub fn demo() {
+    println!("factory demo:");
     let factory1 = ConcreteFactory1;
     let product_a1 = factory1.create_product_a();
     let product_b1 = factory1.create_product_b();
@@ -117,4 +116,15 @@ fn test_abstract_factory() {
     assert_eq!(product_a2.operation_a(), "Результат операции A2");
     assert_eq!(product_b2.operation_b(), "Результат операции B2");
     assert_eq!(product_b2.collaborate(&*product_a2), "Результат сотрудничества B2 с (Результат операции A2)");
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::demo;
+
+    #[test]
+    fn demo_runs() {
+        demo();
+    }
 }

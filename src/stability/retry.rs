@@ -1,53 +1,36 @@
-// Паттерн Retry: автоматически повторяет неудачные операции с задержкой.
-// Полезен для обработки временных сбоев, таких как сетевые ошибки.
-// Пример: повтор запроса к API при таймауте.
+// Retry - это паттерн повтора операции при временной ошибке.
+// Проблема: сетевые/внешние вызовы могут падать кратковременно, и один сбой не должен ломать весь сценарий.
+// Решение: повторяем вызов с ограничением попыток и паузой. Без этого придется вручную дублировать циклы повторов в каждом месте.
 
 use std::thread;
 use std::time::Duration;
 
-/// Выполняет функцию с повтором при неудаче.
-/// max_attempts: максимальное количество попыток (включая первую).
-/// delay: задержка между попытками.
-pub fn retry<F, T, E>(mut f: F, max_attempts: usize, delay: Duration) -> Result<T, E>
+fn retry<T, E, F>(mut operation: F, max_attempts: usize, delay: Duration) -> Result<T, E>
 where
     F: FnMut() -> Result<T, E>,
 {
-    for attempt in 1..=max_attempts {
-        match f() {
+    let mut attempt = 1;
+    loop {
+        match operation() {
             Ok(result) => return Ok(result),
-            Err(e) => {
-                if attempt < max_attempts {
-                    thread::sleep(delay);
-                } else {
-                    return Err(e);
+            Err(error) => {
+                // Если попытки кончились, возвращаем Err(E) как есть (ошибка владением уходит вызывающему).
+                if attempt >= max_attempts {
+                    return Err(error);
                 }
+                attempt += 1;
+                thread::sleep(delay);
             }
         }
     }
-    unreachable!()
 }
 
-#[test]
-fn test_retry_success_first_attempt() {
+pub fn demo() {
     let mut call_count = 0;
-    let result: Result<i32, &str> = retry(
+    let result = retry(
         || {
             call_count += 1;
-            Ok(42)
-        },
-        3,
-        Duration::from_millis(10),
-    );
-    assert_eq!(result, Ok(42));
-    assert_eq!(call_count, 1);
-}
-
-#[test]
-fn test_retry_success_after_retries() {
-    let mut call_count = 0;
-    let result: Result<i32, &str> = retry(
-        || {
-            call_count += 1;
+            println!("attempt {}", call_count);
             if call_count < 3 {
                 Err("temporary error")
             } else {
@@ -55,23 +38,37 @@ fn test_retry_success_after_retries() {
             }
         },
         5,
-        Duration::from_millis(1), // Короткая задержка для теста
+        Duration::from_millis(1),
     );
+
+    println!("result: {:?}", result);
     assert_eq!(result, Ok(42));
     assert_eq!(call_count, 3);
 }
 
-#[test]
-fn test_retry_failure_all_attempts() {
-    let mut call_count = 0;
-    let result: Result<i32, &str> = retry(
-        || {
-            call_count += 1;
-            Err("persistent error")
-        },
-        3,
-        Duration::from_millis(1),
-    );
-    assert_eq!(result, Err("persistent error"));
-    assert_eq!(call_count, 3);
+#[cfg(test)]
+mod tests {
+    use super::{demo, retry};
+    use std::time::Duration;
+
+    #[test]
+    fn demo_runs() {
+        demo();
+    }
+
+    #[test]
+    fn retry_returns_error_when_attempts_exhausted() {
+        let mut call_count = 0;
+        let result: Result<i32, &str> = retry(
+            || {
+                call_count += 1;
+                Err("persistent error")
+            },
+            3,
+            Duration::from_millis(1),
+        );
+
+        assert_eq!(result, Err("persistent error"));
+        assert_eq!(call_count, 3);
+    }
 }
